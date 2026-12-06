@@ -133,6 +133,10 @@ void main() {
       expect(breakdown.length, 2);
       expect(breakdown.first.category, TransactionCategory.food);
       expect(breakdown.first.percentage, closeTo(60.0, 0.01));
+
+      await notifier.clearAllTransactions();
+      expect(container.read(transactionListProvider), isEmpty);
+      expect(container.read(monthlySummaryProvider).totalBalance, 0);
     });
 
     test('toggles and persists Light and Dark mode in Hive', () async {

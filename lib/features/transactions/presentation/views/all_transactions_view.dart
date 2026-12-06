@@ -1,12 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../../../core/models/transaction_category.dart';
+import '../../../../core/theme/antigravity_colors.dart';
 import '../../../../core/theme/theme.dart';
 import '../../../../core/widgets/theme_toggle_button.dart';
 import '../providers/transaction_providers.dart';
 import '../widgets/transaction_tile.dart';
 
-/// Full transaction feed with optional category filter chips.
+/// Full transaction feed with optional category filter chips and clear-all action.
 class AllTransactionsView extends ConsumerStatefulWidget {
   const AllTransactionsView({super.key});
 
@@ -17,6 +18,35 @@ class AllTransactionsView extends ConsumerStatefulWidget {
 
 class _AllTransactionsViewState extends ConsumerState<AllTransactionsView> {
   TransactionCategory? _selectedCategory;
+
+  Future<void> _confirmClearAll() async {
+    final shouldClear = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Clear all transactions?'),
+        content: const Text(
+          'This will permanently delete all saved income and expense entries.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.expenseRed,
+            ),
+            child: const Text('Clear All'),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldClear == true) {
+      await ref.read(transactionListProvider.notifier).clearAllTransactions();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +71,36 @@ class _AllTransactionsViewState extends ConsumerState<AllTransactionsView> {
                   'History',
                   style: theme.textTheme.headlineSmall,
                 ),
-                const ThemeToggleButton(),
+                Row(
+                  children: [
+                    if (allTransactions.isNotEmpty) ...[
+                      Tooltip(
+                        message: 'Clear all transactions',
+                        child: InkWell(
+                          onTap: _confirmClearAll,
+                          borderRadius: BorderRadius.circular(14),
+                          child: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: theme.colorScheme.surface,
+                              border:
+                                  Border.all(color: theme.colorScheme.outline),
+                            ),
+                            child: const Icon(
+                              Icons.delete_sweep_outlined,
+                              size: 20,
+                              color: AppColors.expenseRed,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    const ThemeToggleButton(),
+                  ],
+                ),
               ],
             ),
           ),
@@ -145,9 +204,7 @@ class _FilterChip extends StatelessWidget {
             style: TextStyle(
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-              color: isSelected
-                  ? color
-                  : theme.textTheme.bodyMedium?.color,
+              color: isSelected ? color : theme.textTheme.bodyMedium?.color,
             ),
           ),
         ),

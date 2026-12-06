@@ -70,6 +70,12 @@ class TransactionListNotifier extends Notifier<List<TransactionModel>> {
     state = state.where((tx) => tx.id != id).toList(growable: false);
   }
 
+  /// Removes all transactions from both state and Hive.
+  Future<void> clearAllTransactions() async {
+    await _storage.clearAllTransactions();
+    state = const [];
+  }
+
   /// Reloads all transactions from Hive.
   void refresh() {
     state = _storage.getAllTransactions();

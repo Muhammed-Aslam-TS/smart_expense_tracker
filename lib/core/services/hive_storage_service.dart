@@ -8,6 +8,19 @@ import '../models/transaction_model.dart';
 class HiveStorageService {
   static bool _isInitialized = false;
 
+  static const String _legacySeedKey = 'has_seeded_initial_data';
+  static const Set<String> _legacySeedNotes = {
+    'Monthly Product Design Salary',
+    'Freelance UI Kit Consulting',
+    'Oat latte & croissant at Blue Bottle',
+    'Uber ride to downtown studio',
+    'Mechanical keyboard keycaps on Amazon',
+    'Sushi dinner with team',
+    'Gigabit Fiber Internet Bill',
+    'Spotify & Cinema IMAX ticket',
+    'Monthly gym membership renewal',
+  };
+
   Box<TransactionModel> get _transactionsBox =>
       Hive.box<TransactionModel>(AppConstants.transactionsBoxName);
 
@@ -32,7 +45,33 @@ class HiveStorageService {
 
     await Hive.openBox<TransactionModel>(AppConstants.transactionsBoxName);
     await Hive.openBox<dynamic>(AppConstants.settingsBoxName);
+    await _purgeLegacySeededTransactions();
     _isInitialized = true;
+  }
+
+  /// One-time cleanup that removes any dummy transactions persisted by an
+  /// earlier build while keeping any transactions created by the user.
+  static Future<void> _purgeLegacySeededTransactions() async {
+    final settingsBox = Hive.box<dynamic>(AppConstants.settingsBoxName);
+    final transactionsBox =
+        Hive.box<TransactionModel>(AppConstants.transactionsBoxName);
+
+    final hadLegacySeed = (settingsBox.get(_legacySeedKey) as bool?) ?? false;
+    if (!hadLegacySeed && transactionsBox.isEmpty) return;
+
+    final keysToDelete = <dynamic>[];
+    for (final entry in transactionsBox.toMap().entries) {
+      if (_legacySeedNotes.contains(entry.value.note)) {
+        keysToDelete.add(entry.key);
+      }
+    }
+
+    if (keysToDelete.isNotEmpty) {
+      await transactionsBox.deleteAll(keysToDelete);
+    }
+    if (settingsBox.containsKey(_legacySeedKey)) {
+      await settingsBox.delete(_legacySeedKey);
+    }
   }
 
   /// Reads all stored transactions sorted newest-first.
@@ -50,6 +89,11 @@ class HiveStorageService {
   /// Deletes a transaction by its [id].
   Future<void> deleteTransaction(String id) async {
     await _transactionsBox.delete(id);
+  }
+
+  /// Deletes all transactions from Hive.
+  Future<void> clearAllTransactions() async {
+    await _transactionsBox.clear();
   }
 
   /// Reads the saved [ThemeMode], defaulting to [ThemeMode.light].
