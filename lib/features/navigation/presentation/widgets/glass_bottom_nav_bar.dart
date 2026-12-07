@@ -13,16 +13,18 @@ class GlassBottomNavBar extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   static const _items = [
-    (icon: Icons.dashboard_rounded, label: 'Dashboard'),
-    (icon: Icons.pie_chart_rounded, label: 'Analytics'),
+    (icon: Icons.dashboard_rounded, label: 'Home'),
+    (icon: Icons.pie_chart_rounded, label: 'Stats'),
+    (icon: Icons.group_rounded, label: 'Groups'),
+    (icon: Icons.chat_bubble_rounded, label: 'Chats'),
     (icon: Icons.receipt_long_rounded, label: 'History'),
   ];
 
   @override
   Widget build(BuildContext context) {
     return GlassContainer(
-      margin: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 14),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
       borderRadius: BorderRadius.circular(24),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -65,7 +67,7 @@ class _NavBarItem extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           color: isSelected
@@ -82,11 +84,11 @@ class _NavBarItem extends StatelessWidget {
             ),
             if (isSelected)
               Padding(
-                padding: const EdgeInsets.only(left: 8),
+                padding: const EdgeInsets.only(left: 5),
                 child: Text(
                   label,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: primary,
                   ),

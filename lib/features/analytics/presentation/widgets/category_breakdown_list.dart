@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/antigravity_card.dart';
 import '../../../dashboard/presentation/providers/dashboard_providers.dart';
 
@@ -65,7 +65,7 @@ class CategoryBreakdownList extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        '${AppConstants.currencySymbol}${slice.amount.toStringAsFixed(2)}',
+                        CurrencyFormatter.format(slice.amount),
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),

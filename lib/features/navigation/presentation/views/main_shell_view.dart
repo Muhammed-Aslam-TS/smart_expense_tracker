@@ -2,12 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/antigravity_colors.dart';
 import '../../../../core/widgets/antigravity_spring_button.dart';
 import '../../../analytics/presentation/views/analytics_view.dart';
+import '../../../chat/presentation/views/chat_room_view.dart';
+import '../../../chat/presentation/views/chats_list_view.dart';
+import '../../../chat/presentation/widgets/create_chat_sheet.dart';
 import '../../../dashboard/presentation/views/dashboard_view.dart';
+import '../../../groups/presentation/views/groups_view.dart';
+import '../../../groups/presentation/widgets/create_group_bottom_sheet.dart';
 import '../../../transactions/presentation/views/all_transactions_view.dart';
 import '../../../transactions/presentation/widgets/add_expense_bottom_sheet.dart';
 import '../widgets/glass_bottom_nav_bar.dart';
 
-/// Clean root navigation shell hosting Dashboard, Analytics, and History.
+/// Clean root navigation shell hosting Home, Stats, Groups, Chats, and History.
 class MainShellView extends StatefulWidget {
   const MainShellView({super.key});
 
@@ -23,12 +28,37 @@ class _MainShellViewState extends State<MainShellView> {
     setState(() => _currentIndex = index);
   }
 
+  Future<void> _onFabPressed() async {
+    if (_currentIndex == 2) {
+      await showCreateGroupBottomSheet(context);
+    } else if (_currentIndex == 3) {
+      final createdRoom = await showCreateChatSheet(context);
+      if (createdRoom != null && mounted) {
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ChatRoomView(room: createdRoom),
+          ),
+        );
+      }
+    } else {
+      await showAddExpenseBottomSheet(context);
+    }
+  }
+
+  IconData get _fabIcon {
+    if (_currentIndex == 2) return Icons.group_add_rounded;
+    if (_currentIndex == 3) return Icons.add_comment_rounded;
+    return Icons.add_rounded;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final pages = [
-      DashboardView(onSeeAllTransactions: () => _selectTab(2)),
+      DashboardView(onSeeAllTransactions: () => _selectTab(4)),
       const AnalyticsView(),
+      const GroupsView(),
+      const ChatsListView(),
       const AllTransactionsView(),
     ];
 
@@ -49,7 +79,7 @@ class _MainShellViewState extends State<MainShellView> {
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: AntigravitySpringButton(
-          onTap: () => showAddExpenseBottomSheet(context),
+          onTap: _onFabPressed,
           child: Container(
             width: 56,
             height: 56,
@@ -59,9 +89,9 @@ class _MainShellViewState extends State<MainShellView> {
               boxShadow: AppColors.cardShadow(theme.brightness),
             ),
             child: Icon(
-              Icons.add_rounded,
+              _fabIcon,
               color: theme.colorScheme.onPrimary,
-              size: 28,
+              size: 26,
             ),
           ),
         ),

@@ -5,12 +5,17 @@ class AppConstants {
   /// Hive box names for offline NoSQL persistence.
   static const String transactionsBoxName = 'transactions_box';
   static const String settingsBoxName = 'settings_box';
+  static const String groupsBoxName = 'expense_groups_box';
+  static const String chatRoomsBoxName = 'chat_rooms_box';
+  static const String chatMessagesBoxName = 'chat_messages_box';
 
-  /// Key used to persist light/dark theme preference.
+  /// Settings keys.
   static const String themeModeKey = 'theme_mode';
+  static const String userDisplayNameKey = 'user_display_name';
 
-  /// Default currency symbol displayed across cards and charts.
-  static const String currencySymbol = '\$';
+  /// Indian Rupee currency symbol and locale.
+  static const String currencySymbol = '₹';
+  static const String currencyLocale = 'en_IN';
 
   /// Layout radii.
   static const double cardBorderRadius = 20.0;

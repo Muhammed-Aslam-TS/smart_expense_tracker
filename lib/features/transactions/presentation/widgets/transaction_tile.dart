@@ -1,9 +1,9 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/models/transaction_model.dart';
 import '../../../../core/theme/antigravity_colors.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/antigravity_card.dart';
 
 /// Clean transaction row showing category icon, note/category, date, and amount.
@@ -25,10 +25,7 @@ class TransactionTile extends StatelessWidget {
     final category = transaction.category;
     final accent = category.color;
     final formattedDate = DateFormat('MMM d, h:mm a').format(transaction.date);
-    final formattedAmount = NumberFormat.currency(
-      symbol: AppConstants.currencySymbol,
-      decimalDigits: 2,
-    ).format(transaction.amount);
+    final formattedAmount = CurrencyFormatter.format(transaction.amount);
 
     final amountPrefix = transaction.isIncome ? '+' : '-';
     final amountColor = transaction.isIncome

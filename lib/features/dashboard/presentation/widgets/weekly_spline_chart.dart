@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/antigravity_card.dart';
 import '../providers/dashboard_providers.dart';
 
@@ -43,7 +43,7 @@ class WeeklySplineChart extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    'Last 7 days · ${AppConstants.currencySymbol}${weekTotal.toStringAsFixed(2)}',
+                    'Last 7 days · ${CurrencyFormatter.format(weekTotal)}',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       fontSize: 12,
                       color: context.appTheme.mutedText,
@@ -134,7 +134,7 @@ class WeeklySplineChart extends StatelessWidget {
                       return touchedSpots.map((spot) {
                         final day = points[spot.x.round()].dayLabel;
                         return LineTooltipItem(
-                          '$day\n${AppConstants.currencySymbol}${spot.y.toStringAsFixed(2)}',
+                          '$day\n${CurrencyFormatter.format(spot.y)}',
                           TextStyle(
                             color: primary,
                             fontWeight: FontWeight.w700,

@@ -1,6 +1,8 @@
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 import '../constants/app_constants.dart';
+import '../models/chat_models.dart';
+import '../models/group_expense_model.dart';
 import '../models/transaction_model.dart';
 
 /// Encapsulates Hive initialization, TypeAdapter registration, transaction CRUD,
@@ -27,6 +29,15 @@ class HiveStorageService {
   Box<dynamic> get _settingsBox =>
       Hive.box<dynamic>(AppConstants.settingsBoxName);
 
+  Box<ExpenseGroupModel> get _groupsBox =>
+      Hive.box<ExpenseGroupModel>(AppConstants.groupsBoxName);
+
+  Box<ChatRoomModel> get _chatRoomsBox =>
+      Hive.box<ChatRoomModel>(AppConstants.chatRoomsBoxName);
+
+  Box<ChatMessageModel> get _chatMessagesBox =>
+      Hive.box<ChatMessageModel>(AppConstants.chatMessagesBoxName);
+
   /// Initializes Hive and opens required boxes. Safe to call multiple times.
   static Future<void> init() async {
     if (_isInitialized) return;
@@ -42,9 +53,24 @@ class HiveStorageService {
     if (!Hive.isAdapterRegistered(2)) {
       Hive.registerAdapter(TransactionTypeAdapter());
     }
+    if (!Hive.isAdapterRegistered(3)) {
+      Hive.registerAdapter(ExpenseGroupModelAdapter());
+    }
+    if (!Hive.isAdapterRegistered(4)) {
+      Hive.registerAdapter(GroupExpenseItemAdapter());
+    }
+    if (!Hive.isAdapterRegistered(5)) {
+      Hive.registerAdapter(ChatRoomModelAdapter());
+    }
+    if (!Hive.isAdapterRegistered(6)) {
+      Hive.registerAdapter(ChatMessageModelAdapter());
+    }
 
     await Hive.openBox<TransactionModel>(AppConstants.transactionsBoxName);
     await Hive.openBox<dynamic>(AppConstants.settingsBoxName);
+    await Hive.openBox<ExpenseGroupModel>(AppConstants.groupsBoxName);
+    await Hive.openBox<ChatRoomModel>(AppConstants.chatRoomsBoxName);
+    await Hive.openBox<ChatMessageModel>(AppConstants.chatMessagesBoxName);
     await _purgeLegacySeededTransactions();
     _isInitialized = true;
   }
@@ -94,6 +120,84 @@ class HiveStorageService {
   /// Deletes all transactions from Hive.
   Future<void> clearAllTransactions() async {
     await _transactionsBox.clear();
+  }
+
+  /// Reads all stored expense groups sorted newest-first.
+  List<ExpenseGroupModel> getAllGroups() {
+    final groups = _groupsBox.values.toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return groups;
+  }
+
+  /// Inserts or updates an [ExpenseGroupModel] in Hive.
+  Future<void> saveGroup(ExpenseGroupModel group) async {
+    await _groupsBox.put(group.id, group);
+  }
+
+  /// Deletes an expense group by its [id].
+  Future<void> deleteGroup(String id) async {
+    await _groupsBox.delete(id);
+  }
+
+  /// Reads all stored chat rooms sorted by latest activity first.
+  List<ChatRoomModel> getAllChatRooms() {
+    final rooms = _chatRoomsBox.values.toList()
+      ..sort((a, b) => (b.lastMessageAt ?? b.createdAt)
+          .compareTo(a.lastMessageAt ?? a.createdAt));
+    return rooms;
+  }
+
+  /// Inserts or updates a [ChatRoomModel] in Hive.
+  Future<void> saveChatRoom(ChatRoomModel room) async {
+    await _chatRoomsBox.put(room.id, room);
+  }
+
+  /// Deletes a chat room and all its messages from Hive.
+  Future<void> deleteChatRoom(String roomId) async {
+    await _chatRoomsBox.delete(roomId);
+    final keysToDelete = _chatMessagesBox
+        .toMap()
+        .entries
+        .where((e) => e.value.roomId == roomId)
+        .map((e) => e.key)
+        .toList(growable: false);
+    if (keysToDelete.isNotEmpty) {
+      await _chatMessagesBox.deleteAll(keysToDelete);
+    }
+  }
+
+  /// Reads messages for [roomId] sorted oldest-first for chat display.
+  List<ChatMessageModel> getMessagesForRoom(String roomId) {
+    final msgs = _chatMessagesBox.values
+        .where((m) => m.roomId == roomId)
+        .toList()
+      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    return msgs;
+  }
+
+  /// Inserts or updates a [ChatMessageModel] in Hive.
+  Future<void> saveChatMessage(ChatMessageModel message) async {
+    await _chatMessagesBox.put(message.id, message);
+  }
+
+  /// Reactive stream of chat room box changes.
+  Stream<BoxEvent> watchChatRooms() => _chatRoomsBox.watch();
+
+  /// Reactive stream of chat message box changes.
+  Stream<BoxEvent> watchChatMessages() => _chatMessagesBox.watch();
+
+  /// Reads the user's display name for chats, defaulting to `'You'`.
+  String getUserDisplayName() {
+    final stored = _settingsBox.get(AppConstants.userDisplayNameKey) as String?;
+    return (stored == null || stored.trim().isEmpty) ? 'You' : stored.trim();
+  }
+
+  /// Persists the user's display name for chats.
+  Future<void> saveUserDisplayName(String name) async {
+    final cleaned = name.trim();
+    if (cleaned.isNotEmpty) {
+      await _settingsBox.put(AppConstants.userDisplayNameKey, cleaned);
+    }
   }
 
   /// Reads the saved [ThemeMode], defaulting to [ThemeMode.light].

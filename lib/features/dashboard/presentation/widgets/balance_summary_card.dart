@@ -1,8 +1,8 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/antigravity_colors.dart';
 import '../../../../core/theme/theme.dart';
+import '../../../../core/utils/currency_formatter.dart';
 import '../../../../core/widgets/antigravity_card.dart';
 import '../providers/dashboard_providers.dart';
 
@@ -18,10 +18,6 @@ class BalanceSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final currencyFormatter = NumberFormat.currency(
-      symbol: AppConstants.currencySymbol,
-      decimalDigits: 2,
-    );
     final monthName = DateFormat('MMMM yyyy').format(DateTime.now());
 
     return AntigravityCard(
@@ -60,7 +56,7 @@ class BalanceSummaryCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            currencyFormatter.format(summary.totalBalance),
+            CurrencyFormatter.format(summary.totalBalance),
             style: theme.textTheme.displayLarge?.copyWith(
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
@@ -71,7 +67,7 @@ class BalanceSummaryCard extends StatelessWidget {
               Expanded(
                 child: _MetricTile(
                   label: 'Income',
-                  amount: currencyFormatter.format(summary.totalIncome),
+                  amount: CurrencyFormatter.format(summary.totalIncome),
                   icon: Icons.arrow_downward_rounded,
                   accentColor: AppColors.incomeGreen,
                 ),
@@ -80,7 +76,7 @@ class BalanceSummaryCard extends StatelessWidget {
               Expanded(
                 child: _MetricTile(
                   label: 'Expenses',
-                  amount: currencyFormatter.format(summary.totalExpenses),
+                  amount: CurrencyFormatter.format(summary.totalExpenses),
                   icon: Icons.arrow_upward_rounded,
                   accentColor: AppColors.expenseRed,
                 ),
